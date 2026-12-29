@@ -1,0 +1,14 @@
+Concepto,Fecha,Fecha de pago,Vr. Pagado,Propuestas de pago,,,,Constantes,
+,,,,"Vr. Planteado 1
+(Constructora)","Vr. Planteado 2
+(Ideal)","Vr. Planteado 3
+(Actual)",,"Valor total 
+maximo apartamento","$50,000,000"
+Separación 1,10/03/2025,," $1,000,000"," $1,000,000"," $1,000,000"," $1,000,000",,,
+Cuota 1,10/04/2025,," $300,000"," $300,000"," $500,000"," $300,000",,,
+Cuota 2,10/01/2030,, $0," $300,000"," $500,000"," $300,000",,,
+Cuota 3,10/02/2030,," $400,000"," $300,000"," $500,000"," $800,000",,,
+Ahorros y Cesantias,10/02/2030,," $3,000,000", $1, $1," $3,500,000",,,
+C:Credito,10/05/2030,," $45,300,000", $1, $1," $44,100,000",,,
+TOTALES,,," $50,000,000",,,,,,
+TOTAL CUOTA INICIAL,,," $4,700,000",,,,,,

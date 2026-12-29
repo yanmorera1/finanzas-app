@@ -1,0 +1,4 @@
+Mes,Monto,Depositado
+enero,"$400,000",TRUE
+febrero,"$400,000",FALSE
+Total,"$800,000","$400,000.0"

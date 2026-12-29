@@ -1,0 +1,1 @@
+-- Corregía textos de una versión anterior. Queda vacía para conservar la numeración.
