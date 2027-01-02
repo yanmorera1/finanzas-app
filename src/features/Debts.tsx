@@ -18,7 +18,7 @@ export function Debts({ register }: { register: (d: TxDraft) => void }) {
   const all = debts.reduce((sum, x) => sum + Math.max(0, x.balance), 0);
   const today = d && (
     <>
-      <Facts d={d} edit={() => setEditing(d)} register={register} remove={() => setRemoving(d)} />
+      <Facts d={d} edit={() => setEditing(d)} register={register} />
       {debts.length > 1 && (
         <Card title="Todas tus deudas" action={<span className="num">{money(all)}</span>}>
           {debts.map((x) => (
@@ -32,7 +32,13 @@ export function Debts({ register }: { register: (d: TxDraft) => void }) {
   );
   return (
     <>
-      <Header><button onClick={() => setEditing(null)}>Agregar deuda</button></Header>
+      <Header>
+        {d && <button className="remove" onClick={() => setRemoving(d)} aria-label={`Eliminar ${d.name}`}>Eliminar deuda</button>}
+        <button onClick={() => setEditing(null)}>Agregar deuda</button>
+        {d?.type === "credit_card" && (
+          <button className="main" onClick={() => register({ kind: "expense", account_id: d.account_id })} aria-label={`Agregar compra a ${d.name}`}>Agregar compra</button>
+        )}
+      </Header>
       {debts.length > 1 && <Views label="Tus deudas" items={debts.map((x) => [x.id, x.name] as const)} value={d.id} onChange={setPicked} />}
       {!d ? (
         <>
@@ -79,7 +85,7 @@ function RemoveDialog({ debt, onClose }: { debt: Debt; onClose: () => void }) {
 }
 
 /** Los datos de una deuda, con los botones para corregirlos y registrar un pago. */
-export function Facts({ d, edit, register, remove }: { d: Debt; edit: () => void; register: (d: TxDraft) => void; remove?: () => void }) {
+export function Facts({ d, edit, register }: { d: Debt; edit: () => void; register: (d: TxDraft) => void }) {
   const rows = [
     ["Saldo", money(d.balance)],
     d.installment !== null && ["Cuota", money(d.installment)],
@@ -93,9 +99,6 @@ export function Facts({ d, edit, register, remove }: { d: Debt; edit: () => void
     <Card title="Hoy" action={
       <span>
         <button onClick={edit} aria-label={`Actualizar ${d.name}`}>Actualizar</button>
-        {d.type === "credit_card" && (
-          <button aria-label={`Agregar compra a ${d.name}`} onClick={() => register({ kind: "expense", account_id: d.account_id })}>Agregar compra</button>
-        )}
         {d.balance > 0 && (
           <button aria-label={`Registrar pago de ${d.name}`} onClick={() => register(d.type === "loan"
             ? { kind: "expense", amount: d.installment ?? undefined, category_id: d.category_id }
@@ -106,7 +109,6 @@ export function Facts({ d, edit, register, remove }: { d: Debt; edit: () => void
       <ul className="rows">{rows.map(([k, v]) => <li key={k}><span>{k}</span><span className="num">{v}</span></li>)}</ul>
       {d.type === "loan" && d.balance > 0 && !canSimulate(d) && <p className="note">Pon la cuota y la tasa en «Actualizar» para ver cuándo terminas y simular abonos.</p>}
       {d.balance_date && d.balance > 0 && <small>Saldo confirmado el {fullDate(d.balance_date)}, más los movimientos de los días siguientes.</small>}
-      {remove && <div className="actions"><button className="danger" onClick={remove} aria-label={`Eliminar ${d.name}`}>Eliminar deuda</button></div>}
     </Card>
   );
 }
