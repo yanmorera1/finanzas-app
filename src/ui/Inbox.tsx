@@ -6,7 +6,7 @@ import { CategorySelect, Dialog, Field, Form, MoneyInput } from "./ui";
 import { Icon } from "./Icon";
 
 /** Gastos que aún no se sabe a qué presupuesto van. No aparece si no hay ninguno. */
-export function Inbox({ edit }: { edit?: (t: Tx) => void }) {
+export function Inbox({ edit }: { edit: (t: Tx) => void }) {
   const pending = useData<Pending[]>("tx_pending");
   const categories = useData<Category[]>("categories");
   const accounts = useData<Account[]>("accounts");
@@ -21,7 +21,7 @@ export function Inbox({ edit }: { edit?: (t: Tx) => void }) {
 }
 
 function Row({ pending: { tx, suggestions }, categories, accounts, edit }: {
-  pending: Pending; categories: Category[]; accounts: Account[]; edit?: (t: Tx) => void;
+  pending: Pending; categories: Category[]; accounts: Account[]; edit: (t: Tx) => void;
 }) {
   const [remember, setRemember] = useState(false);
   const [splitting, setSplitting] = useState(false);
@@ -46,7 +46,7 @@ function Row({ pending: { tx, suggestions }, categories, accounts, edit }: {
           </select>
         )}
         {tx.amount > 0 && <button onClick={() => setSplitting(true)}><Icon name="split" />Dividir</button>}
-        {edit && <button onClick={() => edit(tx)}><Icon name="edit" />Editar</button>}
+        <button onClick={() => edit(tx)}><Icon name="edit" />Editar</button>
       </div>
       {suggestions[0] && <small>{suggestions[0].name}: {suggestions[0].reason.toLowerCase()}.</small>}
       {tx.merchant && (

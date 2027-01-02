@@ -16,7 +16,7 @@ import { Icon, type IconName } from "./ui/Icon";
 
 const SCREENS = ["Mes", "Presupuesto", "Movimientos", "Cuentas", "Deudas", "Proyectos", "Ajustes"] as const;
 const ICONS: Record<(typeof SCREENS)[number], IconName> = {
-  Mes: "calendar", Presupuesto: "budget", Movimientos: "list", Cuentas: "wallet", Deudas: "card", Proyectos: "flag", Ajustes: "edit",
+  Mes: "calendar", Presupuesto: "budget", Movimientos: "list", Cuentas: "wallet", Deudas: "card", Proyectos: "flag", Ajustes: "settings",
 };
 export type Screen = (typeof SCREENS)[number];
 const MONTH_VIEWS = [["Resumen", "Resumen"], ["Pagos", "Pagos"], ["Calendario", "Calendario"]] as const;
@@ -70,6 +70,7 @@ function Shell({ start }: { start: string }) {
     <SeaContext.Provider value={slots}>
       <div className="app" ref={page}>
         <div className="bar" data-tauri-drag-region>
+          <span data-tauri-drag-region />
           <nav className="glass tabs" aria-label="Secciones">
             {SCREENS.filter((s) => s !== "Ajustes").map((s) => (
               <button key={s} aria-current={s === screen ? "page" : undefined} onClick={() => setScreen(s)}>
@@ -77,11 +78,10 @@ function Shell({ start }: { start: string }) {
               </button>
             ))}
           </nav>
-          <span className="spacer" data-tauri-drag-region />
-          <button className="glass settings-button" aria-label="Ajustes" title="Ajustes (⌘,)" aria-current={screen === "Ajustes" ? "page" : undefined} onClick={() => setScreen("Ajustes")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400" /></svg>
-          </button>
-          <button className="sun" onClick={() => setDraft({})} title="Registrar movimiento (⌘N)"><Icon name="plus" />Registrar</button>
+          <div className="glass tabs icons">
+            <button aria-label="Ajustes" title="Ajustes (⌘,)" aria-current={screen === "Ajustes" ? "page" : undefined} onClick={() => setScreen("Ajustes")}><Icon name={ICONS.Ajustes} /></button>
+            <button aria-label="Registrar movimiento" title="Registrar movimiento (⌘N)" onClick={() => setDraft({})}><Icon name="plus" /></button>
+          </div>
         </div>
         <header className="sea">
           <div className="tools"><div ref={setViews} /><div className="controls" ref={setControls} /></div>

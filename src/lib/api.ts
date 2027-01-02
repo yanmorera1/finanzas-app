@@ -32,7 +32,7 @@ export interface TxInput {
   category_id: number | null; merchant: string | null; note: string | null;
 }
 export interface Tx extends TxInput {
-  id: number; account: string; counter_account: string | null; category: string | null; status: string;
+  id: number; account: string; account_type: string; counter_account: string | null; counter_account_type: string | null; category: string | null; status: string;
 }
 export interface Pending { tx: Tx; suggestions: { category_id: number; name: string; reason: string }[] }
 export interface Rule { id: number; merchant: string; category: string }

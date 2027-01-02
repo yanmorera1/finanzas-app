@@ -5,7 +5,6 @@ import {
 import { addMonths, budgetMonth, currentMonth, day, money, moneyInput, monthName, parseMoney, payday, percent, shortMoney, shortMonth, today } from "../lib/format";
 import { Bars, Card, Columns, Legend, type BarRow } from "../ui/charts";
 import { Assigned, toAssign } from "../ui/Assigned";
-import { Inbox } from "../ui/Inbox";
 import type { TxDraft } from "../ui/TxForm";
 import { Band, Header, Sea } from "../ui/Sea";
 import { CategorySelect, Dialog, Field, Form, Meter, MoneyInput, MonthPicker } from "../ui/ui";
@@ -75,7 +74,6 @@ export function Budget({ min, register }: { min: string; register: (d: TxDraft) 
 
       <div className="board budget">
         <div className="col">
-          <Inbox />
           <Payroll month={month} expenses={plan.expenses} attempt={attempt} />
           <Cascade plan={plan} s={s} />
           <Months month={month} />

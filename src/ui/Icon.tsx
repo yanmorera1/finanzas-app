@@ -20,6 +20,7 @@ const PATHS = {
   list: "M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01",
   wallet: "M4 7.500h16v11.500H4zM4 7.500L15.500 4v3.500M15.500 13.200h.01",
   card: "M3.500 6h17v12h-17zM3.500 10h17M7 14.500h3.500",
+  settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400",
   flag: "M6 20.500V4M6 5h12l-2.500 4L18 13H6",
 } as const;
 export type IconName = keyof typeof PATHS;

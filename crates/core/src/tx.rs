@@ -29,8 +29,10 @@ pub struct Tx {
     pub amount: i64,
     pub account_id: i64,
     pub account: String,
+    pub account_type: String,
     pub counter_account_id: Option<i64>,
     pub counter_account: Option<String>,
+    pub counter_account_type: Option<String>,
     pub category_id: Option<i64>,
     pub category: Option<String>,
     pub merchant: Option<String>,
@@ -157,7 +159,7 @@ pub struct Filter {
 pub fn list(conn: &Connection, f: &Filter) -> Result<Vec<Tx>> {
     let mut stmt = conn.prepare_cached(
         "SELECT t.id, t.date, t.kind, t.amount, t.account_id, a.name, t.counter_account_id, b.name,
-                t.category_id, COALESCE(p.name || ' / ', '') || c.name, m.name, t.note, t.status
+                t.category_id, COALESCE(p.name || ' / ', '') || c.name, m.name, t.note, t.status, a.type, b.type
          FROM transactions t JOIN accounts a ON a.id = t.account_id
          LEFT JOIN accounts b ON b.id = t.counter_account_id
          LEFT JOIN categories c ON c.id = t.category_id LEFT JOIN categories p ON p.id = c.parent_id
@@ -192,6 +194,8 @@ pub fn list(conn: &Connection, f: &Filter) -> Result<Vec<Tx>> {
                 merchant: r.get(10)?,
                 note: r.get(11)?,
                 status: r.get(12)?,
+                account_type: r.get(13)?,
+                counter_account_type: r.get(14)?,
             })
         },
     )?;

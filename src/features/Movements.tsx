@@ -21,48 +21,69 @@ export function Movements({ month, setMonth, edit, go }: {
   const mail = useData<MailState>("mail_state");
   const { busy, message, check } = useMailCheck();
   if (!categories || !list || !mail) return null;
-  const dates = [...new Set(list.map((t) => t.date))];
+  const touches = (type: string) => list.filter((t) => t.account_type === type || t.counter_account_type === type);
+  const savings = touches("savings");
+  const cards = touches("credit_card");
+  const others = list.filter((t) => !savings.includes(t) && !cards.includes(t));
+  const filtered = Boolean(query || category);
   return (
     <>
       <Header>
         {mail.user
-          ? <button onClick={check} disabled={busy}><Icon name="mail" />{busy ? "Cargando…" : "Cargar del correo"}</button>
+          ? <button className={busy ? "round busy" : "round"} onClick={check} disabled={busy} aria-label="Cargar del correo" title={busy ? "Cargando…" : "Cargar del correo"}><Icon name="refresh" /></button>
           : <button onClick={() => go("Ajustes")}><Icon name="mail" />Conectar correo</button>}
         <MonthPicker month={month} onChange={setMonth} />
       </Header>
-      <Sea title={query || category ? "Gasto en lo que muestra la lista" : `Gastado en ${monthName(month)}`} value={money(spending(list).reduce((sum, t) => sum + t.amount, 0))}
+      <Sea title={filtered ? "Gasto en lo que muestra la lista" : `Gastado en ${monthName(month)}`} value={money(spending(list).reduce((sum, t) => sum + t.amount, 0))}
         note={`${list.length} ${list.length === 1 ? "movimiento" : "movimientos"}.`} />
-      <div className="board movements">
-        <div className="col">
-          {message && (
-            <p className={message.bad ? "error" : "ok"} role="status">
-              {message.text}{!message.bad && mail.unread.length > 0 && ` No pude leer ${mail.unread.length} ${mail.unread.length === 1 ? "correo" : "correos"}: míralos en Mes, Pagos.`}
-            </p>
-          )}
-          <Inbox edit={edit} />
-        <Card>
-            <div className="filters">
-              <input type="search" placeholder="Buscar comercio, nota o cuenta" aria-label="Buscar" value={query} onChange={(e) => setQuery(e.target.value)} />
-              <CategorySelect categories={categories} value={category} onChange={setCategory} empty="Todas las categorías" label="Filtrar por categoría" />
-          </div>
-          {list.length === 0 && (
-            <p className="muted">{query || category ? "Ningún movimiento coincide con el filtro." : "Aún no hay movimientos este mes. Regístralos aquí o desde la barra de menús."}</p>
-          )}
-          {dates.map((d) => (
-            <section className="day" key={d}>
-              <h3>{day(d)}</h3>
-              {list.filter((t) => t.date === d).map((t) => <TxRow key={t.id} t={t} edit={edit} />)}
-            </section>
-          ))}
-        </Card>
+      {message && (
+        <p className={message.bad ? "error" : "ok"} role="status">
+          {message.text}{!message.bad && mail.unread.length > 0 && ` No pude leer ${mail.unread.length} ${mail.unread.length === 1 ? "correo" : "correos"}: míralos en Mes, Pagos.`}
+        </p>
+      )}
+      <div className="filters">
+        <input type="search" placeholder="Buscar comercio, nota o cuenta" aria-label="Buscar" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <CategorySelect categories={categories} value={category} onChange={setCategory} empty="Todas las categorías" label="Filtrar por categoría" />
       </div>
-      <div className="col">
+      <div className="board movements">
+        <div className="col"><Inbox edit={edit} /></div>
+        <div className="col">
+          <Ledger title="Cuenta de ahorros" type="savings" list={savings} filtered={filtered} edit={edit} />
+          {others.length > 0 && <Ledger title="Efectivo y otras cuentas" list={others} filtered={filtered} edit={edit} />}
+        </div>
+        <div className="col">
+          <Ledger title="Tarjetas de crédito" type="credit_card" list={cards} filtered={filtered} edit={edit} />
+        </div>
+        <div className="col">
           <ByCategory list={list} categories={categories} picked={category} pick={setCategory} />
           <ByDay list={list} month={month} />
-        <Rules />
-      </div>
+          <Rules />
+        </div>
       </div>
     </>
+  );
+}
+
+/** Movimientos de un tipo de cuenta. El pago de una tarjeta sale en la cuenta y en la tarjeta. */
+function Ledger({ title, type, list, filtered, edit }: {
+  title: string; type?: "savings" | "credit_card"; list: Tx[]; filtered: boolean; edit: (d: TxDraft) => void;
+}) {
+  const dates = [...new Set(list.map((t) => t.date))];
+  const spent = spending(list).reduce((sum, t) => sum + t.amount, 0);
+  const paid = list.filter((t) => t.kind === "transfer" && t.counter_account_type === "credit_card").reduce((sum, t) => sum + t.amount, 0);
+  const note = type === "credit_card"
+    ? `Compras por ${money(spent)} y pagos por ${money(paid)}.`
+    : `Gastos por ${money(spent)}${type && paid > 0 ? ` y pagos de tarjetas por ${money(paid)}` : ""}.`;
+  return (
+    <Card title={title} note={list.length > 0 ? note : undefined}>
+      {list.length === 0 && <p className="muted">{filtered ? "Ningún movimiento coincide con el filtro." : "Aún no hay movimientos este mes."}</p>}
+      {dates.map((d) => (
+        <section className="day" key={d}>
+          <h3>{day(d)}</h3>
+          {list.filter((t) => t.date === d).map((t) => <TxRow key={t.id} t={t} edit={edit} />)}
+        </section>
+      ))}
+    </Card>
   );
 }
 
