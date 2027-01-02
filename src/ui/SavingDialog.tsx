@@ -2,6 +2,7 @@ import { useState } from "react";
 import { call, useData, type Project, type Saving, type Savings } from "../lib/api";
 import { moneyInput, parseMoney, parseRate, rateInput, today } from "../lib/format";
 import { Dialog, Field, Form, MoneyInput } from "./ui";
+import { Icon } from "./Icon";
 
 export const SOURCES: Record<string, string> = { afc: "AFC", cesantias: "Cesantías", cdt: "CDT", prima: "Prima", other: "Otro" };
 
@@ -31,7 +32,7 @@ export function SavingDialog({ saving, onClose }: { saving: Saving; onClose: () 
   return (
     <Dialog title={s.id ? "Editar ahorro" : "Agregar ahorro"} onClose={onClose}>
       <Form submit={save} action="Guardar" onCancel={onClose}
-        extra={s.id && <button type="button" className="danger" onClick={remove}>{confirming ? "Confirmar: eliminar" : "Eliminar"}</button>}>
+        extra={s.id && <button type="button" className="danger" onClick={remove}><Icon name="trash" />{confirming ? "Confirmar: eliminar" : "Eliminar"}</button>}>
         <Field label="Nombre"><input value={s.label} onChange={(e) => setS({ ...s, label: e.target.value })} autoFocus /></Field>
         <div className="row">
           <Field label="Monto"><MoneyInput value={text} onChange={setText} /></Field>

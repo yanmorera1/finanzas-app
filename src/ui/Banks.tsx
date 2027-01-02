@@ -2,6 +2,7 @@ import { useState } from "react";
 import { call, useData, type Account, type Bank } from "../lib/api";
 import { Card } from "./charts";
 import { Dialog, Field, Form } from "./ui";
+import { Icon } from "./Icon";
 
 /** De qué bancos se leen los avisos y a qué cuentas van. */
 export function Banks() {
@@ -10,7 +11,7 @@ export function Banks() {
   const [editing, setEditing] = useState<Bank>();
   if (!banks || !accounts) return null;
   return (
-    <Card title="Bancos" action={<button onClick={() => setEditing({ id: null, name: "", senders: [], account_id: null, card_id: null, active: true })}>Agregar banco</button>}
+    <Card title="Bancos" action={<button onClick={() => setEditing({ id: null, name: "", senders: [], account_id: null, card_id: null, active: true })}><Icon name="plus" />Agregar banco</button>}
       note="Activa los que uses. Si el tuyo no está, agrégalo con la dirección desde la que te avisa. Los avisos que no pueda leer aparecen en Mes, en la vista Pagos, para que los agregues a mano.">
       {banks.map((b) => (
         <div className="condition" key={b.id}>
@@ -42,7 +43,7 @@ function BankDialog({ bank, accounts, onClose }: { bank: Bank; accounts: Account
   );
   return (
     <Dialog title={bank.name || "Agregar banco"} onClose={onClose}>
-      <Form submit={save} action="Guardar" onCancel={onClose} extra={b.id && <button type="button" className="danger" onClick={remove}>Eliminar</button>}>
+      <Form submit={save} action="Guardar" onCancel={onClose} extra={b.id && <button type="button" className="danger" onClick={remove}><Icon name="trash" />Eliminar</button>}>
         <Field label="Nombre"><input value={b.name} onChange={(e) => setB({ ...b, name: e.target.value })} autoFocus={!b.id} /></Field>
         <Field label="Desde dónde te escribe" hint="Una o varias direcciones, o el dominio del banco, separadas por comas. Míralo en un aviso que ya te haya llegado.">
           <input value={senders} placeholder="avisos@mibanco.com" onChange={(e) => setSenders(e.target.value)} />

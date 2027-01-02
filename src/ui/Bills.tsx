@@ -3,6 +3,7 @@ import { call, useData, type Account, type Bill, type Debt, type Due, type Month
 import { day, daysBetween, money, moneyInput, parseMoney, shortMonth, today } from "../lib/format";
 import type { TxDraft } from "./TxForm";
 import { AccountSelect, Dialog, Field, Form, MoneyInput } from "./ui";
+import { Icon } from "./Icon";
 
 export function when(due: Due): string {
   if (due.status === "paid") return `${due.paid_on ? `Pagado el ${day(due.paid_on)}` : "Pagado"}${due.from_mail ? ", visto en el correo" : ""}`;
@@ -63,8 +64,8 @@ export function DueList({ dues, register, hints = false, compact = false, edit }
       {done && (
         <div className="toast glass" role="status">
           <span>{done.name} quedó pagado{done.amount !== null && ` por ${money(done.amount)}`}, con fecha de hoy.</span>
-          <button onClick={() => { setEditing(done); setDone(undefined); }}>Cambiar</button>
-          <button onClick={() => void undo(done)}>Deshacer</button>
+          <button onClick={() => { setEditing(done); setDone(undefined); }}><Icon name="edit" />Cambiar</button>
+          <button onClick={() => void undo(done)}><Icon name="undo" />Deshacer</button>
         </div>
       )}
       {editing && <PayDialog due={editing} onClose={() => setEditing(undefined)} />}

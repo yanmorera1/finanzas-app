@@ -6,6 +6,7 @@ import { Card } from "../ui/charts";
 import { newSaving, SavingDialog } from "../ui/SavingDialog";
 import { Header } from "../ui/Sea";
 import { Dialog, Field, Form, MoneyInput } from "../ui/ui";
+import { Icon } from "../ui/Icon";
 
 const newBox = { id: null, name: "", items: [] as number[] };
 type BoxDraft = { id: number | null; name: string; items: number[]; box?: BoxState };
@@ -34,10 +35,10 @@ export function SavingsScreen({ start }: { start: string }) {
     .filter(([name, value]) => name !== "CDT" || value !== 0);
   return (
     <>
-      <Header><button onClick={() => setBox(newBox)}>Nueva cajita</button></Header>
+      <Header><button onClick={() => setBox(newBox)}><Icon name="plus" />Nueva cajita</button></Header>
       <div className="board savings-board">
         <div className="col">
-          <Card title={data.account} className="account" action={data.confirmed && <button onClick={() => setConfirming(true)}>Actualizar saldos</button>}>
+          <Card title={data.account} className="account" action={data.confirmed && <button onClick={() => setConfirming(true)}><Icon name="edit" />Actualizar saldos</button>}>
             {data.balance !== null && data.confirmed ? (
               <>
                 <strong className={`big num${data.balance < 0 ? " bad" : ""}`}>{money(data.balance)}</strong>
@@ -48,7 +49,7 @@ export function SavingsScreen({ start }: { start: string }) {
               <>
                 <p>Crea las cajitas o bolsillos que tienes en tu banco y escribe cuánto hay en cada una. La suma es el saldo de tu cuenta y el punto de partida del calendario.</p>
                 {today() < `${start}-01` && <p className="note">El registro empieza en {monthName(start)}, así que conviene poner los saldos del día anterior.</p>}
-                <button className="primary" onClick={() => setConfirming(true)}>Poner saldos</button>
+                <button className="primary" onClick={() => setConfirming(true)}><Icon name="edit" />Poner saldos</button>
               </>
             )}
           </Card>
@@ -66,7 +67,7 @@ export function SavingsScreen({ start }: { start: string }) {
         </div>
         <div className="col">
           <Contrast data={data} />
-          <Card title="CDT" action={<button onClick={() => setCdt(newSaving(projects.length === 1 ? projects[0].id : null, "cdt"))}>Agregar CDT</button>} note={data.cdts.length ? "Bloqueados hasta que vencen. Los que son de un proyecto también aparecen allá. No suman al saldo de la cuenta." : "No tienes CDT."}>
+          <Card title="CDT" action={<button onClick={() => setCdt(newSaving(projects.length === 1 ? projects[0].id : null, "cdt"))}><Icon name="plus" />Agregar CDT</button>} note={data.cdts.length ? "Bloqueados hasta que vencen. Los que son de un proyecto también aparecen allá. No suman al saldo de la cuenta." : "No tienes CDT."}>
             {data.cdts.map((c) => <CdtRow key={c.saving.id} c={c} boxes={data.boxes} edit={() => setCdt(c.saving)} />)}
           </Card>
           {groups.length > 0 && (
@@ -74,7 +75,7 @@ export function SavingsScreen({ start }: { start: string }) {
               {groups.map((g) => (
                 <div className="change" key={g.name}>
                   <span>{g.name}<small>{loose.filter((l) => g.items.includes(l.item_id)).map((l) => l.name).filter((n) => n !== g.name).join(", ")}</small></span>
-                  <button aria-label={`Crear cajita para ${g.name}`} onClick={() => setBox({ id: null, name: data.boxes.some((b) => b.name === g.name) ? "" : g.name, items: g.items })}>Crear cajita</button>
+                  <button aria-label={`Crear cajita para ${g.name}`} onClick={() => setBox({ id: null, name: data.boxes.some((b) => b.name === g.name) ? "" : g.name, items: g.items })}><Icon name="plus" />Crear cajita</button>
                 </div>
               ))}
             </Card>
@@ -194,7 +195,7 @@ function BoxDialog({ draft, data, plan, categories, onClose }: {
   return (
     <Dialog title={draft.id ? draft.name : "Nueva cajita"} onClose={onClose}>
       <Form submit={save} action="Guardar" onCancel={onClose}
-        extra={draft.id && !main && <button type="button" className="danger" onClick={remove}>{confirming ? "Confirmar: eliminar" : "Eliminar"}</button>}>
+        extra={draft.id && !main && <button type="button" className="danger" onClick={remove}><Icon name="trash" />{confirming ? "Confirmar: eliminar" : "Eliminar"}</button>}>
         <div className="row">
           {!main && <Field label="Nombre"><input value={name} onChange={(e) => setName(e.target.value)} autoFocus /></Field>}
           <Field label="Rendimiento anual (%)"><input inputMode="decimal" value={rate} placeholder="Sin rendimiento" onChange={(e) => setRate(e.target.value)} /></Field>
@@ -271,7 +272,7 @@ export function BalancesDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="Saldos reales" onClose={onClose}>
       <Form submit={save} action="Guardar" onCancel={onClose}
-        extra={again && <button type="button" className="danger" onClick={remove}>Borrar los de este día</button>}>
+        extra={again && <button type="button" className="danger" onClick={remove}><Icon name="trash" />Borrar los de este día</button>}>
         <Field label="Al terminar el"><input type="date" value={date} max={now} onChange={(e) => setDate(e.target.value)} /></Field>
         <div className="reals">
           {rows.map(({ b, inside, guess, typed, real }) => (

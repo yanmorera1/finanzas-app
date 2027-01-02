@@ -11,6 +11,7 @@ import type { TxDraft } from "../ui/TxForm";
 import { newSaving, SavingDialog, SOURCES } from "../ui/SavingDialog";
 import { Band, Header, Sea, Views } from "../ui/Sea";
 import { Dialog, Field, Form, MoneyInput } from "../ui/ui";
+import { Icon } from "../ui/Icon";
 
 type Editing = { project: Project } | { saving: Saving } | { installment: Installment | null };
 
@@ -29,7 +30,7 @@ export function Projects({ register, go }: { register: (d: TxDraft) => void; go:
   const edit = (saving: Saving) => setEditing({ saving });
   return (
     <>
-      {p && <Header><button onClick={() => setEditing({ project: p })}>Editar proyecto</button></Header>}
+      {p && <Header><button onClick={() => setEditing({ project: p })}><Icon name="edit" />Editar proyecto</button></Header>}
       {projects.length > 0 && (
         <Views label="Tus proyectos" items={[...projects.map((x) => [x.id, x.name] as const), [NEW, "Nuevo proyecto"] as const]} value={p?.id ?? NEW} onChange={setPicked} />
       )}
@@ -179,7 +180,7 @@ function Fee({ p, plan }: { p: Project; plan: (i: Installment | null) => void })
   const title = "Cuota inicial";
   if (!p.installments.length) {
     return (
-      <Card title={title} action={<button onClick={() => plan(null)}>Agregar pagos</button>}>
+      <Card title={title} action={<button onClick={() => plan(null)}><Icon name="plus" />Agregar pagos</button>}>
         <p className="muted">Escribe los pagos con su fecha y su monto para ver cuánto falta y si los ahorros alcanzan.</p>
       </Card>
     );
@@ -203,7 +204,7 @@ function Fee({ p, plan }: { p: Project; plan: (i: Installment | null) => void })
             <span>{i.label}</span><small>{i.paid >= i.planned ? "Pagado" : fullDate(i.due_date)}</small><span className="num">{money(i.planned)}</span>
           </button>
         ))}
-        <div className="change"><span /><button onClick={() => plan(null)}>Agregar pagos</button></div>
+        <div className="change"><span /><button onClick={() => plan(null)}><Icon name="plus" />Agregar pagos</button></div>
       </details>
     </Card>
   );
@@ -220,7 +221,7 @@ function Soon({ p, register }: { p: Project; register: (d: TxDraft) => void }) {
           </div>
           <span className="num">{money(u.amount)}</span>
           {n === 0 && p.category_id !== null && (
-            <button onClick={() => register({ kind: "expense", amount: u.amount, category_id: p.category_id })}>Registrar pago</button>
+            <button onClick={() => register({ kind: "expense", amount: u.amount, category_id: p.category_id })}><Icon name="pay" />Registrar pago</button>
           )}
           {p.saves && (
             <p className={u.shortfall ? "bad" : "muted"}>
@@ -239,7 +240,7 @@ function Saved({ p, edit }: { p: Project; edit: (s: Saving) => void }) {
   const coming = sum(p.savings, false);
   const sources = Object.entries(SOURCES).map(([key, name]) => ({ key, name, value: sum(p.savings.filter((x) => x.source === key), true) }));
   return (
-    <Card title="Ahorros" action={<button onClick={() => edit(newSaving(p.id))}>Agregar ahorro</button>}
+    <Card title="Ahorros" action={<button onClick={() => edit(newSaving(p.id))}><Icon name="plus" />Agregar ahorro</button>}
       note={p.fee ? "Aparte de lo pagado: esta plata sigue siendo tuya hasta que la entregues." : undefined}>
       <p className="debt-balance"><strong>{money(p.saved)}</strong>{coming > 0 && <span className="muted"> y {money(coming)} por llegar</span>}</p>
       <Bars rows={sources.filter((s) => p.savings.some((x) => x.source === s.key))} />
@@ -348,7 +349,7 @@ function ProjectForm({ project, start, debts, onClose, onSaved }: {
   };
   return (
       <Form submit={save} action={project ? "Guardar" : "Crear proyecto"} onCancel={onClose}
-        extra={project && <button type="button" className="danger" onClick={remove}>{confirming ? "Confirmar: eliminar" : "Eliminar"}</button>}>
+        extra={project && <button type="button" className="danger" onClick={remove}><Icon name="trash" />{confirming ? "Confirmar: eliminar" : "Eliminar"}</button>}>
         <Field label="Nombre"><input value={name} onChange={(e) => setName(e.target.value)} autoFocus={!project} /></Field>
         <div className="row">
           <Field label="Cuánto cuesta (opcional)"><MoneyInput value={total} onChange={setTotal} /></Field>
@@ -402,7 +403,7 @@ function InstallmentDialog({ project, installment, onClose }: { project: Project
   };
   return (
     <Dialog title={installment ? "Cambiar pago" : "Agregar pagos"} onClose={onClose}>
-      <Form submit={save} action="Guardar" onCancel={onClose} extra={installment && <button type="button" className="danger" onClick={remove}>Eliminar</button>}>
+      <Form submit={save} action="Guardar" onCancel={onClose} extra={installment && <button type="button" className="danger" onClick={remove}><Icon name="trash" />Eliminar</button>}>
         <div className="row">
           <Field label={many ? "Valor de cada cuota" : "Monto"}><MoneyInput value={amount} onChange={setAmount} autoFocus /></Field>
           <Field label={many ? "Fecha de la primera" : "Fecha"}><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>

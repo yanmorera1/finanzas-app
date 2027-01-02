@@ -88,6 +88,12 @@ button.soft:hover { background: var(--accent); color: var(--on-accent); }
 button:disabled { opacity: 0.4; }
 button.danger { color: var(--bad); }
 button.icon { display: grid; place-items: center; width: 30px; height: 30px; flex: none; padding: 0; border-radius: 9px; color: var(--muted); }
+button:has(> .ico) { display: inline-flex; align-items: center; gap: 6px; }
+button.primary:has(> .ico) { justify-content: center; }
+.section-head > span:has(> button) { text-align: right; }
+.ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* En una ventana angosta las secciones no caben con ícono. */
+@media (max-width: 1080px) { .bar .tabs .ico { display: none; } }
 button.icon svg, .settings-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select {

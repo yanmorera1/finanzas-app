@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Account, Category } from "../lib/api";
 import { addMonths, monthName, typedMoney } from "../lib/format";
+import { Icon } from "./Icon";
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: ReactNode }) {
   return (
@@ -69,7 +70,7 @@ export function Form({ submit, children, action, onCancel, extra }: {
         {extra}
         <span className="spacer" />
         {onCancel && <button type="button" onClick={onCancel}>Cancelar</button>}
-        <button className="primary" disabled={busy}>{action}</button>
+        <button className="primary" disabled={busy}><Icon name={action === "Eliminar" ? "trash" : action === "Dividir" ? "split" : "check"} />{action}</button>
       </div>
     </form>
   );

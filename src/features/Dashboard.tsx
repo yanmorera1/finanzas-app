@@ -13,6 +13,7 @@ import { Assigned, AssignNotice } from "../ui/Assigned";
 import type { TxDraft } from "../ui/TxForm";
 import { Header, Sea } from "../ui/Sea";
 import { Meter, MonthPicker } from "../ui/ui";
+import { Icon } from "../ui/Icon";
 
 const LAYOUT = {
   1: [["pace", "cats", "months", "shops", "worth"]],
@@ -48,7 +49,7 @@ export function Dashboard({ month, setMonth, min, go, openDay, register }: {
         <section className="empty">
           <h2>Empieza por tu presupuesto</h2>
           <p>Escribe tu ingreso y tus gastos de cada mes: con eso ya sabrás cuánto te queda disponible. Después puedes agregar deudas, pagos con fecha y proyectos, y conectar tu correo en Ajustes.</p>
-          <button className="primary" onClick={() => go("Presupuesto")}>Armar presupuesto</button>
+          <button className="primary" onClick={() => go("Presupuesto")}><Icon name="edit" />Armar presupuesto</button>
         </section>
       </>
     );
@@ -61,7 +62,7 @@ export function Dashboard({ month, setMonth, min, go, openDay, register }: {
   const tiles: Record<string, Tile> = {
     pace: { name: "Ritmo de gasto", fills: true, content: <Pace s={s} txs={txs} earlier={earlier} month={month} min={min} /> },
     cats: { name: "Gasto y presupuesto", content: (
-      <Card title="Gasto y presupuesto" action={<button onClick={() => go("Presupuesto")}>Ajustar</button>}>
+      <Card title="Gasto y presupuesto" action={<button onClick={() => go("Presupuesto")}><Icon name="edit" />Ajustar</button>}>
         {s.categories.map((c) => (
           <div className="line" key={c.category_id}>
             <span>{c.name}</span>
@@ -112,8 +113,8 @@ export function Dashboard({ month, setMonth, min, go, openDay, register }: {
       <div className="section-head more-head">
         <h2>En qué se va tu plata</h2>
         <span>
-          {editing && <button onClick={() => { resetArrange("resumen"); setResets(resets + 1); }}>Restablecer</button>}
-          <button aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Listo" : "Reacomodar"}</button>
+          {editing && <button onClick={() => { resetArrange("resumen"); setResets(resets + 1); }}><Icon name="undo" />Restablecer</button>}
+          <button aria-pressed={editing} onClick={() => setEditing(!editing)}><Icon name={editing ? "check" : "move"} />{editing ? "Listo" : "Reacomodar"}</button>
         </span>
       </div>
       <Arrange key={resets} tiles={tiles} defaults={LAYOUT} storage="resumen" editing={editing} />
@@ -228,7 +229,7 @@ function Dates({ month, income, projects, savings }: { month: string; income: nu
 function Money({ now, projects, debts, go }: { now?: Wealth; projects: Project[]; debts: Debt[]; go: (s: Screen) => void }) {
   const owed = debts.filter((d) => d.balance > 0);
   return (
-    <Card title="Tu plata" action={<button onClick={() => go("Cuentas")}>Ver cuentas</button>}>
+    <Card title="Tu plata" action={<button onClick={() => go("Cuentas")}><Icon name="arrow" />Ver cuentas</button>}>
       {!now && <p className="muted">Agrega tus ahorros y tus deudas para verlos juntos.</p>}
       {now && (
         <ul className="rows strong">

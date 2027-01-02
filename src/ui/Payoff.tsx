@@ -5,6 +5,7 @@ import { loanPlan, paymentFor, type Extra, type LoanPlan } from "../lib/loan";
 import { Card } from "./charts";
 import { Sea } from "./Sea";
 import { Field, MoneyInput } from "./ui";
+import { Icon } from "./Icon";
 
 export const canSimulate = (d: Debt) => d.balance > 0 && Boolean(d.installment) && d.rate_ea !== null;
 const plural = (n: number) => `${n} ${n === 1 ? "mes" : "meses"}`;
@@ -58,7 +59,7 @@ export function Payoff({ debt, children }: { debt: Debt; children: ReactNode }) 
       </Sea>
       <div className="board payoff">
         <div className="col">
-          <Card title="Simular abonos" action={simulating && <button onClick={clear}>Quitar abonos</button>}>
+          <Card title="Simular abonos" action={simulating && <button onClick={clear}><Icon name="close" />Quitar abonos</button>}>
             <label className="slider">
               <span>Abono extra cada mes</span><b className="num">{money(extra)}</b>
               <input type="range" min={0} max={Math.max(most, extra)} step={step} value={extra} onChange={(e) => setExtra(Number(e.target.value))} />

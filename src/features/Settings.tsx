@@ -6,6 +6,7 @@ import { Card } from "../ui/charts";
 import { Sea } from "../ui/Sea";
 import { Dialog, Field, Form } from "../ui/ui";
 import { ImportSheets } from "./ImportSheets";
+import { Icon } from "../ui/Icon";
 
 const TYPES: Record<string, string> = {
   savings: "Cuenta de ahorros", cash: "Efectivo", credit_card: "Tarjeta de crédito", loan: "Crédito", afc: "AFC", cdt: "CDT", other: "Otra",
@@ -47,12 +48,12 @@ export function SettingsScreen() {
               <input type="checkbox" checked={settings.autostart} onChange={(e) => attempt(call("set_autostart", { enabled: e.target.checked }))} />
               Abrir al iniciar sesión, solo en la barra de menús
             </label>
-            <div className="setting"><span>Respaldo diario<small>{settings.backup_dir}</small></span><button onClick={chooseDir}>Cambiar carpeta</button></div>
+            <div className="setting"><span>Respaldo diario<small>{settings.backup_dir}</small></span><button onClick={chooseDir}><Icon name="folder" />Cambiar carpeta</button></div>
             <div className="setting"><span>Datos<small>{settings.data_dir}</small></span></div>
           </Card>
         </div>
         <div className="col">
-          <Card title="Cuentas" action={<button onClick={() => setEditing({ type: "savings" })}>Agregar cuenta</button>}>
+          <Card title="Cuentas" action={<button onClick={() => setEditing({ type: "savings" })}><Icon name="plus" />Agregar cuenta</button>}>
             {accounts.map((a) => (
               <button className="value-row" key={a.id} onClick={() => setEditing(a)}><span>{a.name}</span><small>{TYPES[a.type]}</small></button>
             ))}
@@ -90,9 +91,9 @@ function ClaudeCard() {
     <Card title="Claude" note="Pregúntale por tus cifras o pídele cambios al presupuesto, las reglas y los avisos. Te muestra cada cambio antes de aplicarlo y puedes deshacerlo en Presupuesto. No puede tocar movimientos, deudas ni ahorros. Lo que consulta sale de tu Mac, porque lo procesa Claude.">
       <div className="setting">
         <span>Claude para escritorio<small>{state.connected ? "Conectado" : state.desktop ? "Sin conectar" : "No está instalado en este equipo"}</small></span>
-        {state.desktop && !state.connected && <button onClick={connect}>Conectar</button>}
+        {state.desktop && !state.connected && <button onClick={connect}><Icon name="link" />Conectar</button>}
       </div>
-      <div className="setting"><span>Claude Code<small>{state.command}</small></span><button onClick={copy}>Copiar comando</button></div>
+      <div className="setting"><span>Claude Code<small>{state.command}</small></span><button onClick={copy}><Icon name="copy" />Copiar comando</button></div>
       {message && <p role="status">{message}</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </Card>
@@ -122,7 +123,7 @@ function Mail() {
         <>
           <div className="setting">
             <span>{mail.user}<small>{mail.last ? `Última revisión: ${day(mail.last)} a las ${mail.last.slice(11, 16)}` : "Aún sin revisar"}</small></span>
-            <button onClick={() => void call("mail_disconnect")}>Desconectar</button>
+            <button onClick={() => void call("mail_disconnect")}><Icon name="close" />Desconectar</button>
           </div>
           {mail.error && <p className="error">{mail.error}</p>}
           {hour}

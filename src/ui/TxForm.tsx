@@ -3,6 +3,7 @@ import { call, useData, type Account, type Category, type Debt, type Tx, type Tx
 import { fullDate, moneyInput, monthName, parseMoney, today } from "../lib/format";
 import { SplitDialog } from "./Inbox";
 import { AccountSelect, CategorySelect, Dialog, Field, Form, MoneyInput } from "./ui";
+import { Icon } from "./Icon";
 
 export type TxDraft = Partial<Tx>;
 
@@ -64,8 +65,8 @@ function TxFields({ draft, start, debts, accounts, categories, onClose }: {
     <Dialog title={draft.id ? "Editar movimiento" : "Registrar movimiento"} onClose={onClose}>
       <Form submit={save} action="Guardar" onCancel={onClose} extra={draft.id && (
         <>
-          <button type="button" className="danger" onClick={remove}>{confirming ? "Confirmar: eliminar" : "Eliminar"}</button>
-          {draft.kind === "expense" && draft.amount! > 0 && <button type="button" onClick={() => setSplitting(true)}>Dividir</button>}
+          <button type="button" className="danger" onClick={remove}><Icon name="trash" />{confirming ? "Confirmar: eliminar" : "Eliminar"}</button>
+          {draft.kind === "expense" && draft.amount! > 0 && <button type="button" onClick={() => setSplitting(true)}><Icon name="split" />Dividir</button>}
         </>
       )}>
         <div className="segmented" role="radiogroup" aria-label="Tipo de movimiento">

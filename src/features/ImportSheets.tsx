@@ -3,6 +3,7 @@ import { call, type Preview, type PreviewItem } from "../lib/api";
 import { fullDate, money, moneyInput, parseMoney } from "../lib/format";
 import { Card } from "../ui/charts";
 import { MoneyInput } from "../ui/ui";
+import { Icon } from "../ui/Icon";
 
 export function ImportSheets() {
   const [preview, setPreview] = useState<Preview>();
@@ -105,7 +106,7 @@ export function ImportSheets() {
           <div className="actions">
             <span className="spacer" />
             <button onClick={() => setPreview(undefined)}>Cancelar</button>
-            <button className="primary" disabled={busy} onClick={save}>Guardar en la app</button>
+            <button className="primary" disabled={busy} onClick={save}><Icon name="check" />Guardar en la app</button>
           </div>
         </div>
       )}

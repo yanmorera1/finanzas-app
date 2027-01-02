@@ -8,6 +8,7 @@ import { useMailCheck } from "../ui/mail";
 import type { TxDraft } from "../ui/TxForm";
 import { Header, Sea } from "../ui/Sea";
 import { MonthPicker } from "../ui/ui";
+import { Icon } from "../ui/Icon";
 
 export function Payments({ month, setMonth, min, go, openDay, register }: {
   month: string; setMonth: (m: string) => void; min: string; go: (s: Screen) => void; openDay: (date: string) => void; register: (d: TxDraft) => void;
@@ -24,7 +25,7 @@ export function Payments({ month, setMonth, min, go, openDay, register }: {
   return (
     <>
       <Header>
-        <button onClick={() => setEditing(newBill)}>Agregar pago</button>
+        <button onClick={() => setEditing(newBill)}><Icon name="plus" />Agregar pago</button>
         <MonthPicker month={month} onChange={setMonth} min={min} />
       </Header>
       <Sea title={`Falta por pagar en ${name}`} value={money(pending.reduce((sum, d) => sum + (d.amount ?? 0), 0))}
@@ -63,7 +64,7 @@ function Calendar({ dues, month, openDay }: { dues: Due[]; month: string; openDa
   const offset = (new Date(`${month}-01T12:00:00`).getDay() + 6) % 7;
   const now = today();
   return (
-    <Card title={`Vencimientos de ${monthName(month)}`} action={<button onClick={() => openDay(month === now.slice(0, 7) ? now : `${month}-01`)}>Abrir calendario</button>}>
+    <Card title={`Vencimientos de ${monthName(month)}`} action={<button onClick={() => openDay(month === now.slice(0, 7) ? now : `${month}-01`)}><Icon name="calendar" />Abrir calendario</button>}>
       <div className="calendar">
         {WEEK.map((d) => <small key={d}>{d}</small>)}
         {Array.from({ length: daysIn(month) }, (_, n) => {
@@ -124,8 +125,8 @@ function Mail({ go }: { go: (s: Screen) => void }) {
   if (!mail) return null;
   return (
     <Card title="Comprobantes en el correo" action={mail.user
-      ? <button onClick={check} disabled={busy}>{busy ? "Revisando…" : "Revisar ahora"}</button>
-      : <button onClick={() => go("Ajustes")}>Conectar correo</button>}>
+      ? <button onClick={check} disabled={busy}><Icon name="refresh" />{busy ? "Revisando…" : "Revisar ahora"}</button>
+      : <button onClick={() => go("Ajustes")}><Icon name="mail" />Conectar correo</button>}>
       <p>{mail.user
         ? `Cada día a las ${mail.hour}:00 busco los comprobantes de esta lista, los demás pagos y compras de tus bancos, y la nómina. Lo que no tenga un presupuesto claro queda en «Por clasificar».`
         : "Conecta tu Gmail y cada día buscaré los comprobantes de esta lista, los demás pagos y compras de tus bancos, y la nómina."}</p>
@@ -136,7 +137,7 @@ function Mail({ go }: { go: (s: Screen) => void }) {
       {mail.unread.map((u) => (
         <div className="change" key={u.id}>
           <span>{u.problem}<small>{day(u.date)}, {u.sender}</small></span>
-          <button onClick={() => void call("mail_dismiss", { id: u.id })} aria-label={`Descartar: ${u.problem}`}>Descartar</button>
+          <button onClick={() => void call("mail_dismiss", { id: u.id })} aria-label={`Descartar: ${u.problem}`}><Icon name="close" />Descartar</button>
         </div>
       ))}
     </Card>

@@ -9,6 +9,7 @@ import type { TxDraft } from "../ui/TxForm";
 import { TxRow, txName } from "../ui/TxRow";
 import { Header, Sea } from "../ui/Sea";
 import { MonthPicker } from "../ui/ui";
+import { Icon } from "../ui/Icon";
 
 const WEEK = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
 const FITS = 3;
@@ -36,7 +37,7 @@ export function CalendarScreen({ date, setDate, open, go }: { go: (s: Screen) =>
   return (
     <>
       <Header>
-        {date !== now && <button onClick={() => setDate(now)}>Hoy</button>}
+        {date !== now && <button onClick={() => setDate(now)}><Icon name="calendar" />Hoy</button>}
         <MonthPicker month={month} onChange={goTo} />
       </Header>
       <Sea title={`Saldo de ${data.account}`} value={balance === null ? "Sin saldo" : money(balance)} note={balance === null ? undefined : `Al cierre del ${day(shown.date)}.`} />
@@ -103,7 +104,7 @@ function DayDetail({ data, date, accounts, dues, open }: {
   const txs = data.movements.filter((t) => t.date === date);
   const onCard = txs.some((t) => t.kind === "expense" && accounts.find((a) => a.id === t.account_id)?.type === "credit_card");
   return (
-    <Card title={`${weekday(date)} ${day(date)}`} className="day-detail" action={<button onClick={() => open({ date })}>Agregar</button>}>
+    <Card title={`${weekday(date)} ${day(date)}`} className="day-detail" action={<button onClick={() => open({ date })}><Icon name="plus" />Agregar</button>}>
       {balance !== null && before !== null && (
         <p className="from-to">
           <span><small>Empezó en</small><b className="num">{money(before)}</b></span>
@@ -130,7 +131,7 @@ function Balance({ data, month, confirm, go }: { data: Calendar; month: string; 
   const low = known.reduce((a, p) => (p.y < a.y ? p : a), known[0]);
   const note = last && low && `${last.y === low.y ? "Está en su punto más bajo del mes" : `El punto más bajo fue el ${day(`${month}-${String(low.x).padStart(2, "0")}`)}, con ${money(low.y)}`}.`;
   return (
-    <Card title={data.account} className="account" action={<button onClick={go}>Ver cajitas</button>}>
+    <Card title={data.account} className="account" action={<button onClick={go}><Icon name="arrow" />Ver cajitas</button>}>
       {last && <strong className={`big num${last.y < 0 ? " bad" : ""}`}>{money(last.y)}</strong>}
       <dl className="facts">
         <div><dt>Entró en {monthName(month).split(" ")[0]}</dt><dd className="good">{money(income)}</dd></div>
@@ -147,7 +148,7 @@ function Balance({ data, month, confirm, go }: { data: Calendar; month: string; 
       {!data.confirmed && (
         <>
           <p>Para ver cómo cambia tu saldo cada día, escribe cuánto hay en cada cajita de tu cuenta de ahorros.</p>
-          <button className="primary" onClick={confirm}>Poner saldos</button>
+          <button className="primary" onClick={confirm}><Icon name="edit" />Poner saldos</button>
         </>
       )}
       {data.confirmed && !last && <p className="note">No hay saldo para {monthName(month)}. {`${month}-01` > today() ? "Aparece a medida que pasan los días." : "El registro empezó después."}</p>}

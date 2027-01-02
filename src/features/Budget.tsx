@@ -10,6 +10,7 @@ import type { TxDraft } from "../ui/TxForm";
 import { Band, Header, Sea } from "../ui/Sea";
 import { CategorySelect, Dialog, Field, Form, Meter, MoneyInput, MonthPicker } from "../ui/ui";
 import { Conditions } from "./Conditions";
+import { Icon } from "../ui/Icon";
 
 const shown = (unit: string, value: number) => (unit === "percent" ? percent(value / 100, 2) : money(value));
 
@@ -68,7 +69,7 @@ export function Budget({ min, register }: { min: string; register: (d: TxDraft) 
           <span>{d.name} lleva tres meses lejos de {money(d.current)}. El promedio real es {money(d.suggested)}.</span>
           <button onClick={() => attempt(call("plan_apply", {
             changes: [{ op: "set_value", item_id: d.item_id, value: d.suggested, from: currentMonth(), only_month: false }],
-          }))}>Usar {money(d.suggested)}</button>
+          }))}><Icon name="check" />Usar {money(d.suggested)}</button>
         </p>
       ))}
 
@@ -80,7 +81,7 @@ export function Budget({ min, register }: { min: string; register: (d: TxDraft) 
           <Months month={month} />
         </div>
         <div className="col">
-          <Card title="Gastos" action={<button onClick={() => setAdding("expense")}>Agregar gasto</button>}
+          <Card title="Gastos" action={<button onClick={() => setAdding("expense")}><Icon name="plus" />Agregar gasto</button>}
             note={`Marca cada casilla cuando apartes en tu banco la plata de ${monthName(month).split(" ")[0]}. Sale de la nómina anterior, que suele llegar el ${day(payday(addMonths(month, -1)))}.`}>
             <Assigned plan={plan} />
             {missing.length > 0 && missing.length < expenses.length && (
@@ -119,8 +120,8 @@ export function Budget({ min, register }: { min: string; register: (d: TxDraft) 
           </Card>
         </div>
         <div className="col">
-          <Card title="Ingresos" action={<button onClick={() => setAdding("income")}>Agregar ingreso</button>}>{group("income")}</Card>
-          <Card title="Descuentos de nómina" action={<button onClick={() => setAdding("deduction")}>Agregar descuento</button>}>{group("deduction")}</Card>
+          <Card title="Ingresos" action={<button onClick={() => setAdding("income")}><Icon name="plus" />Agregar ingreso</button>}>{group("income")}</Card>
+          <Card title="Descuentos de nómina" action={<button onClick={() => setAdding("deduction")}><Icon name="plus" />Agregar descuento</button>}>{group("deduction")}</Card>
           <Conditions categories={categories} />
           {changes.length > 0 && (
             <Card title="Cambios recientes">
@@ -128,7 +129,7 @@ export function Budget({ min, register }: { min: string; register: (d: TxDraft) 
                 <div className="change" key={c.id}>
                   <span className={c.status === "undone" ? "undone" : ""}>{c.summary}{c.origin === "mcp" && <small>Desde Claude</small>}</span>
                   {c.status === "applied"
-                    ? <button onClick={() => attempt(call("plan_undo", { id: c.id }))} aria-label={`Deshacer: ${c.summary}`}>Deshacer</button>
+                    ? <button onClick={() => attempt(call("plan_undo", { id: c.id }))} aria-label={`Deshacer: ${c.summary}`}><Icon name="undo" />Deshacer</button>
                     : <small>Deshecho</small>}
                 </div>
               ))}
@@ -152,7 +153,7 @@ function OnCard({ lines, register }: { lines: PlanLine[]; register: (d: TxDraft)
       <p className="on-card" key={card}>
         <span>Se cobra a la tarjeta {card} y la liquidas con la nómina, por eso no se aparta.{debt && debt.balance > 0 && ` Hoy debes ${money(debt.balance)}.`}</span>
         {debt && debt.balance > 0 && (
-          <button onClick={() => register({ kind: "transfer", amount: debt.balance, counter_account_id: debt.account_id })}>Registrar pago</button>
+          <button onClick={() => register({ kind: "transfer", amount: debt.balance, counter_account_id: debt.account_id })}><Icon name="pay" />Registrar pago</button>
         )}
       </p>
     );
@@ -184,7 +185,7 @@ function Payroll({ month, expenses, attempt }: { month: string; expenses: number
           <span>Tu salario básico es {money(slip.base)} y el presupuesto usa {money(outdated.value)}.</span>
           <button onClick={() => attempt(call("plan_apply", {
             changes: [{ op: "set_value", item_id: outdated.item_id, value: slip.base, from: month, only_month: false }],
-          }))}>Actualizar</button>
+          }))}><Icon name="edit" />Actualizar</button>
         </p>
       )}
       <details>
@@ -261,7 +262,7 @@ function ValueDialog({ line, month, onClose }: { line: PlanLine; month: string; 
     <Dialog title={line.name} onClose={onClose}>
       <Form submit={save} action="Guardar" onCancel={onClose} extra={
         <button type="button" className="danger" onClick={end}>
-          {ending ? `Confirmar: quitar desde ${monthName(month)}` : "Quitar"}
+          <Icon name="trash" />{ending ? `Confirmar: quitar desde ${monthName(month)}` : "Quitar"}
         </button>
       }>
         <div className="row">

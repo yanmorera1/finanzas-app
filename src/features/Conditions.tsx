@@ -3,6 +3,7 @@ import { call, useData, type Category, type Condition, type Debt } from "../lib/
 import { money, moneyInput, parseMoney } from "../lib/format";
 import { Card } from "../ui/charts";
 import { CategorySelect, Dialog, Field, Form, MoneyInput } from "../ui/ui";
+import { Icon } from "../ui/Icon";
 
 const METRICS: Record<string, string> = {
   available: "El disponible del mes",
@@ -30,7 +31,7 @@ export function Conditions({ categories }: { categories: Category[] }) {
     return `${subject} ${OPS[c.op]} ${c.metric === "category_pct" ? `${c.value} %` : money(c.value)}`;
   };
   return (
-    <Card title="Avisos" action={<button onClick={() => setEditing(blank)}>Agregar aviso</button>}>
+    <Card title="Avisos" action={<button onClick={() => setEditing(blank)}><Icon name="plus" />Agregar aviso</button>}>
       {conditions.map((c) => (
         <div className="condition" key={c.id}>
           <input type="checkbox" checked={c.enabled} aria-label={`Activar ${c.name}`}
@@ -63,7 +64,7 @@ function ConditionDialog({ condition, categories, debts, onClose }: {
   return (
     <Dialog title={c.id ? "Editar aviso" : "Agregar aviso"} onClose={onClose}>
       <Form submit={save} action="Guardar" onCancel={onClose}
-        extra={c.id && <button type="button" className="danger" onClick={remove}>Eliminar</button>}>
+        extra={c.id && <button type="button" className="danger" onClick={remove}><Icon name="trash" />Eliminar</button>}>
         <Field label="Nombre"><input value={c.name} onChange={(e) => set({ name: e.target.value })} autoFocus /></Field>
         <Field label="Cuando">
           <select value={c.metric} onChange={(e) => { set({ metric: e.target.value, category_id: null, debt_id: null }); setText(""); }}>

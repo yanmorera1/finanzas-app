@@ -6,6 +6,7 @@ import { forecast } from "../lib/forecast";
 import { paidPct } from "../lib/goal";
 import { when } from "../ui/Bills";
 import { CategorySelect, Meter, MoneyInput } from "../ui/ui";
+import { Icon } from "../ui/Icon";
 
 /** Días que caben en la gráfica del panel. */
 const SHOWN = 14;
@@ -142,7 +143,7 @@ function Cash({ accounts, categories }: { accounts: Account[]; categories: Categ
       <div className="actions">
         <span className={status?.bad ? "bad" : "good"} role="status">{status?.text}</span>
         <span className="spacer" />
-        <button className="primary">Guardar</button>
+        <button className="primary"><Icon name="check" />Guardar</button>
       </div>
     </form>
   );

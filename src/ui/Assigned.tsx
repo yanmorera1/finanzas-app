@@ -1,6 +1,7 @@
 import { useData, type Debt, type MonthPlan } from "../lib/api";
 import { addMonths, budgetMonth, currentMonth, money, monthName, payday, today } from "../lib/format";
 import { Meter } from "./ui";
+import { Icon } from "./Icon";
 
 /** Lo que se aparta en el banco. Lo que cobra una tarjeta se liquida con la nómina y no se aparta. */
 export const toAssign = (plan: MonthPlan) => plan.lines.filter((l) => l.side === "expense" && l.amount > 0 && !l.card);
@@ -34,7 +35,7 @@ export function AssignNotice({ start, go }: { start: string; go: () => void }) {
     <p className="notice">
       <span>Con esta nómina se aparta {name}. Faltan {money(missing.reduce((sum, l) => sum + l.amount, 0))} por asignar.
         {owed.map((d) => ` También liquidas la tarjeta ${d.name}: debes ${money(d.balance)}.`)}</span>
-      <button onClick={go}>Asignar {name}</button>
+      <button onClick={go}><Icon name="check" />Asignar {name}</button>
     </p>
   );
 }

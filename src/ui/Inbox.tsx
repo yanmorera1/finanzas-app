@@ -3,6 +3,7 @@ import { call, useData, type Account, type Category, type Pending, type Tx } fro
 import { day, money, moneyInput, parseMoney } from "../lib/format";
 import { Card } from "./charts";
 import { CategorySelect, Dialog, Field, Form, MoneyInput } from "./ui";
+import { Icon } from "./Icon";
 
 /** Gastos que aún no se sabe a qué presupuesto van. No aparece si no hay ninguno. */
 export function Inbox({ edit }: { edit?: (t: Tx) => void }) {
@@ -44,8 +45,8 @@ function Row({ pending: { tx, suggestions }, categories, accounts, edit }: {
             ))}
           </select>
         )}
-        {tx.amount > 0 && <button onClick={() => setSplitting(true)}>Dividir</button>}
-        {edit && <button onClick={() => edit(tx)}>Editar</button>}
+        {tx.amount > 0 && <button onClick={() => setSplitting(true)}><Icon name="split" />Dividir</button>}
+        {edit && <button onClick={() => edit(tx)}><Icon name="edit" />Editar</button>}
       </div>
       {suggestions[0] && <small>{suggestions[0].name}: {suggestions[0].reason.toLowerCase()}.</small>}
       {tx.merchant && (
@@ -75,7 +76,7 @@ export function SplitDialog({ tx, categories, onClose }: { tx: Pick<Tx, "id" | "
   return (
     <Dialog title={`Dividir ${money(tx.amount)}`} onClose={onClose}>
       <Form submit={save} action="Dividir" onCancel={onClose}
-        extra={<button type="button" onClick={() => setParts([...parts.slice(0, -1), { category: null, text: "" }, parts.at(-1)!])}>Agregar parte</button>}>
+        extra={<button type="button" onClick={() => setParts([...parts.slice(0, -1), { category: null, text: "" }, parts.at(-1)!])}><Icon name="plus" />Agregar parte</button>}>
         {parts.map((p, n) => (
           <div className="row" key={n}>
             <Field label={`Parte ${n + 1}`}>

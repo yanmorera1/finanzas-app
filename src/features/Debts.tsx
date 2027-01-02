@@ -7,6 +7,7 @@ import { canSimulate, Payoff } from "../ui/Payoff";
 import type { TxDraft } from "../ui/TxForm";
 import { Band, Header, Sea, Views } from "../ui/Sea";
 import { Dialog, Form } from "../ui/ui";
+import { Icon } from "../ui/Icon";
 
 export function Debts({ register }: { register: (d: TxDraft) => void }) {
   const debts = useData<Debt[]>("debts");
@@ -33,10 +34,10 @@ export function Debts({ register }: { register: (d: TxDraft) => void }) {
   return (
     <>
       <Header>
-        {d && <button className="remove" onClick={() => setRemoving(d)} aria-label={`Eliminar ${d.name}`}>Eliminar deuda</button>}
-        <button onClick={() => setEditing(null)}>Agregar deuda</button>
+        {d && <button className="remove" onClick={() => setRemoving(d)} aria-label={`Eliminar ${d.name}`}><Icon name="trash" />Eliminar deuda</button>}
+        <button onClick={() => setEditing(null)}><Icon name="plus" />Agregar deuda</button>
         {d?.type === "credit_card" && (
-          <button className="main" onClick={() => register({ kind: "expense", account_id: d.account_id })} aria-label={`Agregar compra a ${d.name}`}>Agregar compra</button>
+          <button className="main" onClick={() => register({ kind: "expense", account_id: d.account_id })} aria-label={`Agregar compra a ${d.name}`}><Icon name="bag" />Agregar compra</button>
         )}
       </Header>
       {debts.length > 1 && <Views label="Tus deudas" items={debts.map((x) => [x.id, x.name] as const)} value={d.id} onChange={setPicked} />}
@@ -46,7 +47,7 @@ export function Debts({ register }: { register: (d: TxDraft) => void }) {
           <section className="empty">
             <h2>Sin deudas ni tarjetas</h2>
             <p>Agrega un crédito para ver cuándo terminas de pagarlo y simular abonos, o una tarjeta para seguir su saldo.</p>
-            <button className="primary" onClick={() => setEditing(null)}>Agregar deuda</button>
+            <button className="primary" onClick={() => setEditing(null)}><Icon name="plus" />Agregar deuda</button>
           </section>
         </>
       ) : canSimulate(d) ? <Payoff key={d.id} debt={d}>{today}</Payoff> : (
@@ -98,11 +99,11 @@ export function Facts({ d, edit, register }: { d: Debt; edit: () => void; regist
   return (
     <Card title="Hoy" action={
       <span>
-        <button onClick={edit} aria-label={`Actualizar ${d.name}`}>Actualizar</button>
+        <button onClick={edit} aria-label={`Actualizar ${d.name}`}><Icon name="edit" />Actualizar</button>
         {d.balance > 0 && (
           <button aria-label={`Registrar pago de ${d.name}`} onClick={() => register(d.type === "loan"
             ? { kind: "expense", amount: d.installment ?? undefined, category_id: d.category_id }
-            : { kind: "transfer", amount: d.balance, counter_account_id: d.account_id })}>Registrar pago</button>
+            : { kind: "transfer", amount: d.balance, counter_account_id: d.account_id })}><Icon name="pay" />Registrar pago</button>
         )}
       </span>
     }>

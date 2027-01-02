@@ -9,6 +9,7 @@ import type { TxDraft } from "../ui/TxForm";
 import { TxRow } from "../ui/TxRow";
 import { Header, Sea } from "../ui/Sea";
 import { CategorySelect, MonthPicker } from "../ui/ui";
+import { Icon } from "../ui/Icon";
 
 export function Movements({ month, setMonth, edit, go }: {
   month: string; setMonth: (m: string) => void; edit: (d: TxDraft) => void; go: (s: Screen) => void;
@@ -25,8 +26,8 @@ export function Movements({ month, setMonth, edit, go }: {
     <>
       <Header>
         {mail.user
-          ? <button onClick={check} disabled={busy}>{busy ? "Cargando…" : "Cargar del correo"}</button>
-          : <button onClick={() => go("Ajustes")}>Conectar correo</button>}
+          ? <button onClick={check} disabled={busy}><Icon name="mail" />{busy ? "Cargando…" : "Cargar del correo"}</button>
+          : <button onClick={() => go("Ajustes")}><Icon name="mail" />Conectar correo</button>}
         <MonthPicker month={month} onChange={setMonth} />
       </Header>
       <Sea title={query || category ? "Gasto en lo que muestra la lista" : `Gastado en ${monthName(month)}`} value={money(spending(list).reduce((sum, t) => sum + t.amount, 0))}
@@ -74,7 +75,7 @@ function Rules() {
       {rules.map((r) => (
         <div className="change" key={r.id}>
           <span>{r.merchant} <span className="muted">va a {r.category}</span></span>
-          <button onClick={() => void call("rule_delete", { id: r.id })} aria-label={`Olvidar ${r.merchant}`}>Olvidar</button>
+          <button onClick={() => void call("rule_delete", { id: r.id })} aria-label={`Olvidar ${r.merchant}`}><Icon name="close" />Olvidar</button>
         </div>
       ))}
     </Card>
@@ -99,7 +100,7 @@ function ByCategory({ list, categories, picked, pick }: {
   const total = rows.reduce((sum, r) => sum + r.value, 0);
   return (
     <Card title="En qué se fue" note={rows.length ? `${money(total)} en lo que muestra la lista.${picked === null ? " Toca una barra para filtrar." : ""}` : undefined}
-      action={picked !== null && <button onClick={() => pick(null)}>Ver todas</button>}>
+      action={picked !== null && <button onClick={() => pick(null)}><Icon name="close" />Ver todas</button>}>
       {rows.length ? <Bars rows={rows} onPick={(key) => key !== NONE && pick(Number(key))} /> : <p className="muted">Aquí verás el gasto por categoría cuando registres movimientos.</p>}
     </Card>
   );

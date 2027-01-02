@@ -12,8 +12,12 @@ import { useData, type Agenda, type Summary } from "./lib/api";
 import { currentMonth, today } from "./lib/format";
 import { TxDialog, type TxDraft } from "./ui/TxForm";
 import { SeaContext, Views, type SeaSlots } from "./ui/Sea";
+import { Icon, type IconName } from "./ui/Icon";
 
 const SCREENS = ["Mes", "Presupuesto", "Movimientos", "Cuentas", "Deudas", "Proyectos", "Ajustes"] as const;
+const ICONS: Record<(typeof SCREENS)[number], IconName> = {
+  Mes: "calendar", Presupuesto: "budget", Movimientos: "list", Cuentas: "wallet", Deudas: "card", Proyectos: "flag", Ajustes: "edit",
+};
 export type Screen = (typeof SCREENS)[number];
 const MONTH_VIEWS = [["Resumen", "Resumen"], ["Pagos", "Pagos"], ["Calendario", "Calendario"]] as const;
 type MonthView = (typeof MONTH_VIEWS)[number][0];
@@ -69,7 +73,7 @@ function Shell({ start }: { start: string }) {
           <nav className="glass tabs" aria-label="Secciones">
             {SCREENS.filter((s) => s !== "Ajustes").map((s) => (
               <button key={s} aria-current={s === screen ? "page" : undefined} onClick={() => setScreen(s)}>
-                {s}{(counts[s]?.[0] ?? 0) > 0 && <span className="count" title={counts[s]![1]}>{counts[s]![0]}</span>}
+                <Icon name={ICONS[s]} />{s}{(counts[s]?.[0] ?? 0) > 0 && <span className="count" title={counts[s]![1]}>{counts[s]![0]}</span>}
               </button>
             ))}
           </nav>
@@ -77,7 +81,7 @@ function Shell({ start }: { start: string }) {
           <button className="glass settings-button" aria-label="Ajustes" title="Ajustes (⌘,)" aria-current={screen === "Ajustes" ? "page" : undefined} onClick={() => setScreen("Ajustes")}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400" /></svg>
           </button>
-          <button className="sun" onClick={() => setDraft({})} title="Registrar movimiento (⌘N)">Registrar</button>
+          <button className="sun" onClick={() => setDraft({})} title="Registrar movimiento (⌘N)"><Icon name="plus" />Registrar</button>
         </div>
         <header className="sea">
           <div className="tools"><div ref={setViews} /><div className="controls" ref={setControls} /></div>
