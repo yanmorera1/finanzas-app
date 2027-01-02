@@ -402,6 +402,7 @@ main > * { flex: none; }
 
 .error { color: var(--bad); margin-top: 10px; }
 .ok { color: var(--good); margin-top: 10px; }
+.col > .error, .col > .ok { margin-bottom: 14px; }
 .hint { font-size: 13px; color: var(--muted); margin-top: 10px; }
 .budget-group { padding: 6px 0 8px; }
 .budget-group + .budget-group { border-top: 1px solid var(--line); }
