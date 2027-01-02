@@ -1,9 +1,10 @@
 //! Revisión del correo por IMAP. Solo lee, y solo baja los comprobantes del calendario, los avisos de los bancos y la nómina.
 use crate::{trm, Data};
 use chrono::{Duration, FixedOffset, NaiveDate};
-use finanzas_core::{bills, db, month::today, payslip, Connection};
+use finanzas_core::{bills, db, month::today, payslip, tx, Connection};
 use imap::{types::Fetch, Session};
 use mail_parser::{decoders::html::html_to_text, MessageParser, MimeHeaders, PartType};
+use serde::Serialize;
 use std::{
     io::{Read, Write},
     net::{TcpStream, ToSocketAddrs},
@@ -41,17 +42,27 @@ pub fn disconnect(data: &Data) -> Res<()> {
     db::set_setting(&conn, "mail_user", "").map_err(|e| e.to_string())
 }
 
-/// Revisa el correo y devuelve los pagos que marcó.
-pub fn check(data: &Data) -> Res<Vec<String>> {
+#[derive(Serialize)]
+pub struct Checked {
+    /// Lo que se clasificó solo.
+    pub marked: Vec<String>,
+    /// Movimientos nuevos, también los que quedan por clasificar.
+    added: i64,
+}
+
+/// Revisa el correo y registra lo que encuentre.
+pub fn check(data: &Data) -> Res<Checked> {
     let user = db::setting(&data.conn.lock().unwrap(), "mail_user").map_err(|e| e.to_string())?.unwrap_or_default();
     if user.is_empty() {
         return Err("Conecta primero tu correo en Ajustes".into());
     }
     let password = key(&user)?.get_password().map_err(|e| format!("No se pudo leer la contraseña del Llavero: {e}"))?;
     let mut session = login(&user, &password)?;
+    let count = || tx::count(&data.conn.lock().unwrap()).map_err(|e| e.to_string());
+    let before = count()?;
     let marked = scan(&mut session, &data.conn, today(), trm::fetch);
     let _ = session.logout();
-    marked
+    Ok(Checked { marked: marked?, added: count()? - before })
 }
 
 fn login(user: &str, password: &str) -> Res<Session<native_tls::TlsStream<TcpStream>>> {

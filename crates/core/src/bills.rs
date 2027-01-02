@@ -109,9 +109,9 @@ pub fn link(conn: &Connection) -> Result<()> {
     conn.execute_batch(
         "UPDATE bills SET plan_item_id = (SELECT id FROM plan_items WHERE side = 'expense' AND name = plan_name COLLATE NOCASE)
            WHERE plan_item_id IS NULL AND plan_name IS NOT NULL;
-         UPDATE bills SET debt_id = (SELECT d.id FROM debts d JOIN accounts a ON a.id = d.account_id WHERE a.name = debt_name COLLATE NOCASE)
+         UPDATE bills SET debt_id = (SELECT d.id FROM debts d JOIN accounts a ON a.id = d.account_id WHERE a.name = debt_name COLLATE NOCASE AND a.active = 1)
            WHERE debt_id IS NULL AND debt_name IS NOT NULL;
-         UPDATE bills SET account_id = (SELECT id FROM accounts WHERE type = 'credit_card' AND name = account_name COLLATE NOCASE)
+         UPDATE bills SET account_id = (SELECT id FROM accounts WHERE type = 'credit_card' AND name = account_name COLLATE NOCASE AND active = 1)
            WHERE account_id IS NULL AND account_name IS NOT NULL;",
     )?;
     Ok(())

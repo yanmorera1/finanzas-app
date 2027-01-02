@@ -89,7 +89,7 @@ function Shell({ start }: { start: string }) {
           {screen === "Mes" && view === "Pagos" && <Payments {...months} go={setScreen} openDay={openDay} register={setDraft} />}
           {screen === "Mes" && view === "Calendario" && <CalendarScreen go={setScreen} date={date} setDate={setDate} open={setDraft} />}
           {screen === "Presupuesto" && <Budget min={start} register={setDraft} />}
-          {screen === "Movimientos" && <Movements month={txMonth} setMonth={setTxMonth} edit={setDraft} />}
+          {screen === "Movimientos" && <Movements month={txMonth} setMonth={setTxMonth} edit={setDraft} go={setScreen} />}
           {screen === "Cuentas" && <AccountsScreen start={start} />}
           {screen === "Deudas" && <Debts register={setDraft} />}
           {screen === "Proyectos" && <Projects register={setDraft} go={setScreen} />}

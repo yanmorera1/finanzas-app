@@ -101,6 +101,7 @@ export interface Calendar {
 }
 export interface Wealth { month: string; saved: number; paid: number; debt: number }
 export interface MailState { user: string | null; hour: number; last: string | null; error: string | null; unread: Unread[] }
+export interface MailChecked { marked: string[]; added: number }
 export interface Unread { id: string; sender: string; date: string; problem: string }
 export interface PayslipItem { concept: string; amount: number }
 export interface Payslip {

@@ -213,7 +213,7 @@ pub fn bank_delete(app: AppHandle, db: Db, id: i64) -> Res<()> {
     write(&app, db, |c| banks::delete(c, id))
 }
 #[tauri::command(async)]
-pub fn mail_check(app: AppHandle) -> Res<Vec<String>> {
+pub fn mail_check(app: AppHandle) -> Res<mail::Checked> {
     shell::check_mail(&app)
 }
 
@@ -238,6 +238,11 @@ pub fn debt_update(app: AppHandle, db: Db, edit: debts::DebtEdit) -> Res<()> {
 #[tauri::command]
 pub fn debt_create(app: AppHandle, db: Db, debt: debts::NewDebt) -> Res<i64> {
     write(&app, db, |c| debts::create(c, &debt))
+}
+
+#[tauri::command]
+pub fn debt_delete(app: AppHandle, db: Db, id: i64) -> Res<()> {
+    write(&app, db, |c| debts::delete(c, id))
 }
 
 #[tauri::command]

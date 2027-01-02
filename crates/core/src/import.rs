@@ -562,7 +562,7 @@ pub fn commit(conn: &mut Connection, p: &Preview) -> Result<()> {
             let kind = if d.installment_item.is_some() { "loan" } else { "credit_card" };
             tx.execute(
                 "INSERT INTO accounts (name, institution, type) SELECT ?1, ?1, ?2
-                 WHERE NOT EXISTS (SELECT 1 FROM accounts WHERE name = ?1 COLLATE NOCASE)",
+                 WHERE NOT EXISTS (SELECT 1 FROM accounts WHERE name = ?1 COLLATE NOCASE AND active = 1)",
                 params![d.name, kind],
             )?;
             let item = match &d.installment_item {
@@ -571,7 +571,7 @@ pub fn commit(conn: &mut Connection, p: &Preview) -> Result<()> {
             };
             let debt_id: i64 = tx.query_row(
                 "INSERT INTO debts (account_id, credit_limit, rate_ea, plan_item_id)
-                 SELECT id, ?2, ?3, ?4 FROM accounts WHERE name = ?1 COLLATE NOCASE
+                 SELECT id, ?2, ?3, ?4 FROM accounts WHERE name = ?1 COLLATE NOCASE AND active = 1
                  ON CONFLICT (account_id) DO UPDATE SET credit_limit = excluded.credit_limit,
                    rate_ea = excluded.rate_ea, plan_item_id = COALESCE(excluded.plan_item_id, plan_item_id)
                  RETURNING id",

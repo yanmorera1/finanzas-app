@@ -189,7 +189,7 @@ pub(crate) fn create_in(conn: &Connection, d: &NewDebt) -> Result<i64> {
     tx::save_account(conn, None, &d.name, &d.r#type)?;
     let name = d.name.trim();
     let id: i64 = conn.query_row(
-        "SELECT d.id FROM debts d JOIN accounts a ON a.id = d.account_id WHERE a.name = ?",
+        "SELECT d.id FROM debts d JOIN accounts a ON a.id = d.account_id WHERE a.name = ? AND a.active = 1",
         [name],
         |r| r.get(0),
     )?;
@@ -268,6 +268,38 @@ pub fn update(conn: &Connection, e: &DebtEdit) -> Result<()> {
     if let Some(balance) = e.balance {
         set_balance(conn, e.id, &today().to_string(), balance, "manual")?;
     }
+    Ok(())
+}
+
+/// Quita la deuda, su pago del calendario y su cuota del presupuesto. Los movimientos se conservan, y con ellos su cuenta.
+pub fn delete(conn: &mut Connection, id: i64) -> Result<()> {
+    let t = conn.transaction()?;
+    let found: Option<(i64, Option<i64>)> = t
+        .query_row(
+            "SELECT d.account_id, d.plan_item_id FROM debts d JOIN accounts a ON a.id = d.account_id WHERE d.id = ? AND a.active = 1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    let Some((account, item)) = found else { return invalid("Esa deuda ya no existe") };
+    if let Some(item) = item {
+        let now = Month::current();
+        // Si la cuota de este mes ya se pagó, el presupuesto del mes la conserva.
+        let paid: bool = t.query_row(
+            "SELECT EXISTS (SELECT 1 FROM transactions t JOIN plan_items i ON i.category_id = t.category_id
+               WHERE i.id = ? AND t.kind = 'expense' AND t.status <> 'ignored' AND COALESCE(t.budget_month, substr(t.date, 1, 7)) = ?)",
+            params![item, now.to_string()],
+            |r| r.get(0),
+        )?;
+        plan::apply_in(&t, &[plan::PlanChange::EndItem { item_id: item, last: if paid { now } else { now.plus(-1) } }], "app")?;
+    }
+    t.execute("DELETE FROM bills WHERE debt_id = ?1 OR plan_item_id = ?2", params![id, item])?;
+    t.execute("DELETE FROM conditions WHERE debt_id = ?", [id])?;
+    t.execute("UPDATE goals SET debt_id = NULL WHERE debt_id = ?", [id])?;
+    t.execute("UPDATE bills SET account_id = NULL WHERE account_id = ?", [account])?;
+    t.execute("UPDATE banks SET card_id = NULL WHERE card_id = ?", [account])?;
+    t.execute("UPDATE accounts SET active = 0 WHERE id = ?", [account])?;
+    t.commit()?;
     Ok(())
 }
 

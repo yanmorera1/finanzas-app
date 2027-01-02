@@ -199,14 +199,14 @@ fn daily_mail(app: &AppHandle) {
     };
     if ready {
         match check_mail(app) {
-            Ok(marked) if !marked.is_empty() => notify(app, "Pagos clasificados", format!("Según tu correo: {}.", marked.join(", "))),
+            Ok(mail::Checked { marked, .. }) if !marked.is_empty() => notify(app, "Pagos clasificados", format!("Según tu correo: {}.", marked.join(", "))),
             _ => {}
         }
     }
 }
 
 /// Revisa el correo y deja anotado el resultado.
-pub fn check_mail(app: &AppHandle) -> Result<Vec<String>, String> {
+pub fn check_mail(app: &AppHandle) -> Result<mail::Checked, String> {
     let data = app.state::<Data>();
     let result = mail::check(&data);
     {

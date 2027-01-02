@@ -1,29 +1,43 @@
 import { useState } from "react";
-import { call, useData, type Category, type Rule, type Tx } from "../lib/api";
+import type { Screen } from "../App";
+import { call, useData, type Category, type MailState, type Rule, type Tx } from "../lib/api";
 import { day, daysIn, money, monthName, today } from "../lib/format";
 import { Bars, Card, Columns } from "../ui/charts";
 import { Inbox } from "../ui/Inbox";
+import { useMailCheck } from "../ui/mail";
 import type { TxDraft } from "../ui/TxForm";
 import { TxRow } from "../ui/TxRow";
 import { Header, Sea } from "../ui/Sea";
 import { CategorySelect, MonthPicker } from "../ui/ui";
 
-export function Movements({ month, setMonth, edit }: { month: string; setMonth: (m: string) => void; edit: (d: TxDraft) => void }) {
+export function Movements({ month, setMonth, edit, go }: {
+  month: string; setMonth: (m: string) => void; edit: (d: TxDraft) => void; go: (s: Screen) => void;
+}) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<number | null>(null);
   const categories = useData<Category[]>("categories");
   const list = useData<Tx[]>("tx_list", { filter: { month, query, category_id: category } });
-  if (!categories || !list) return null;
+  const mail = useData<MailState>("mail_state");
+  const { busy, message, check } = useMailCheck();
+  if (!categories || !list || !mail) return null;
   const dates = [...new Set(list.map((t) => t.date))];
   return (
     <>
       <Header>
+        {mail.user
+          ? <button onClick={check} disabled={busy}>{busy ? "Cargando…" : "Cargar del correo"}</button>
+          : <button onClick={() => go("Ajustes")}>Conectar correo</button>}
         <MonthPicker month={month} onChange={setMonth} />
       </Header>
       <Sea title={query || category ? "Gasto en lo que muestra la lista" : `Gastado en ${monthName(month)}`} value={money(spending(list).reduce((sum, t) => sum + t.amount, 0))}
         note={`${list.length} ${list.length === 1 ? "movimiento" : "movimientos"}.`} />
       <div className="board movements">
         <div className="col">
+          {message && (
+            <p className={message.bad ? "error" : "ok"} role="status">
+              {message.text}{!message.bad && mail.unread.length > 0 && ` No pude leer ${mail.unread.length} ${mail.unread.length === 1 ? "correo" : "correos"}: míralos en Mes, Pagos.`}
+            </p>
+          )}
           <Inbox edit={edit} />
         <Card>
             <div className="filters">

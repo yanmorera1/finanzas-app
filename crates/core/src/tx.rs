@@ -125,6 +125,10 @@ pub fn delete(conn: &Connection, id: i64) -> Result<()> {
     Ok(())
 }
 
+pub fn count(conn: &Connection) -> Result<i64> {
+    Ok(conn.query_row("SELECT COUNT(*) FROM transactions", [], |r| r.get(0))?)
+}
+
 /// Asigna categoría a un movimiento pendiente.
 pub fn categorize(conn: &Connection, id: i64, category_id: i64) -> Result<()> {
     let changed = conn.execute(
@@ -213,7 +217,7 @@ pub fn save_account(conn: &Connection, id: Option<i64>, name: &str, kind: &str) 
         return invalid("Escribe el nombre de la cuenta");
     }
     let taken: bool = conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM accounts WHERE name = ? COLLATE NOCASE AND id IS NOT ?)",
+        "SELECT EXISTS (SELECT 1 FROM accounts WHERE name = ? COLLATE NOCASE AND id IS NOT ? AND active = 1)",
         params![name, id],
         |r| r.get(0),
     )?;

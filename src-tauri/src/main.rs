@@ -83,6 +83,7 @@ fn main() {
             commands::debts,
             commands::debt_update,
             commands::debt_create,
+            commands::debt_delete,
             commands::projects,
             commands::project_save,
             commands::project_delete,

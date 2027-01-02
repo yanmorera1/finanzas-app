@@ -394,10 +394,14 @@ fn run(tx: &Connection, changes: &[PlanChange]) -> Result<Done> {
 /// Aplica los cambios en una sola transacción y los deja en el historial.
 pub fn apply(conn: &mut Connection, changes: &[PlanChange], origin: &str) -> Result<Change> {
     let tx = conn.transaction()?;
-    let done = run(&tx, changes)?;
-    let id = record(&tx, origin, "applied", &done.summary, &done.before, &serde_json::to_string(&done.after)?)?;
+    let id = apply_in(&tx, changes, origin)?;
     tx.commit()?;
     change(conn, &id)
+}
+
+pub(crate) fn apply_in(conn: &Connection, changes: &[PlanChange], origin: &str) -> Result<String> {
+    let done = run(conn, changes)?;
+    record(conn, origin, "applied", &done.summary, &done.before, &serde_json::to_string(&done.after)?)
 }
 
 /// Guarda los cambios como propuesta, sin tocar el plan. `measure` se evalúa antes y después de aplicarlos.

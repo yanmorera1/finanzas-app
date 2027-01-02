@@ -1336,6 +1336,53 @@ fn a_project_already_on_credit_shares_its_debt() {
     assert_eq!(debts::list(&conn).unwrap().len(), 1);
 }
 
+#[test]
+fn deleting_a_loan_keeps_what_was_paid_and_frees_its_name() {
+    let mut conn = db::open_in_memory().unwrap();
+    let project = goal::save(&mut conn, &goal::ProjectInput { new_loan: Some(loan("Crédito moto")), ..project("Moto", true, false) }).unwrap();
+    let debt = debts::list(&conn).unwrap().remove(0);
+    let now = Month::current();
+    let category = Some("Crédito moto");
+    conn.execute("INSERT INTO conditions (name, metric, debt_id, op, value, action) VALUES ('Moto', 'debt_balance', ?, '>', 1, 'notify')", [debt.id]).unwrap();
+    set(&mut conn, "Crédito moto", M, now.plus(-2), false);
+    let old = spend(&conn, &now.plus(-1).day(5).to_string(), M, "Cuenta de ahorros", category);
+
+    debts::delete(&mut conn, debt.id).unwrap();
+    assert!(debts::list(&conn).unwrap().is_empty() && bills::list(&conn).unwrap().is_empty());
+    assert!(!tx::accounts(&conn).unwrap().iter().any(|a| a.name == "Crédito moto"));
+    assert!(!conditions::list(&conn).unwrap().iter().any(|c| c.debt_id.is_some()));
+    assert_eq!((goal::list(&conn).unwrap()[0].id, goal::list(&conn).unwrap()[0].debt_id), (project, None));
+    assert_eq!((value(&conn, "Crédito moto", now.plus(-1)), value(&conn, "Crédito moto", now)), (Some(M), None));
+    assert!(tx::list(&conn, &Default::default()).unwrap().iter().any(|t| t.id == old));
+    assert!(debts::delete(&mut conn, debt.id).is_err(), "ya no existe");
+
+    // Otra con el mismo nombre empieza de cero. Si su cuota de este mes ya se pagó, el mes la conserva.
+    let again = debts::create(&mut conn, &loan("Crédito moto")).unwrap();
+    assert_ne!(again, debt.id);
+    assert_eq!((balance(&conn, "Crédito moto"), bills::list(&conn).unwrap().len()), (10 * M, 1));
+    spend(&conn, &today().to_string(), M, "Cuenta de ahorros", category);
+    debts::delete(&mut conn, again).unwrap();
+    assert_eq!((value(&conn, "Crédito moto", now), value(&conn, "Crédito moto", now.plus(1))), (Some(M), None));
+}
+
+#[test]
+fn deleting_a_card_keeps_its_purchases() {
+    let mut conn = with_cards();
+    let card = acc(&conn, "Rappi");
+    let bought = spend(&conn, &today().to_string(), 50 * K, "Rappi", None);
+    conn.execute("UPDATE banks SET card_id = ?1 WHERE name = 'Rappi'", [card]).unwrap();
+    conn.execute("UPDATE bills SET account_id = ?1, account_name = 'Rappi' WHERE id = (SELECT MIN(id) FROM bills WHERE debt_id IS NULL)", [card]).unwrap();
+    let id = debts::list(&conn).unwrap().into_iter().find(|d| d.name == "Rappi").unwrap().id;
+    debts::delete(&mut conn, id).unwrap();
+    bills::link(&conn).unwrap();
+
+    assert!(!debts::list(&conn).unwrap().iter().any(|d| d.name == "Rappi"));
+    assert!(!bills::list(&conn).unwrap().iter().any(|b| b.debt_id == Some(id) || b.account_id == Some(card)), "tampoco al volver a abrir");
+    assert!(!banks::list(&conn).unwrap().iter().any(|b| b.card_id == Some(card)));
+    let kept = tx::list(&conn, &Default::default()).unwrap().into_iter().find(|t| t.id == bought).unwrap();
+    assert_eq!((kept.account.as_str(), kept.amount), ("Rappi", 50 * K));
+}
+
 const BANCOLOMBIA: &str = "alertasynotificaciones@an.notificacionesbancolombia.com";
 
 #[test]

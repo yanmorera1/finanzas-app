@@ -1,22 +1,24 @@
 import { useState } from "react";
-import { useData, type Debt } from "../lib/api";
+import { call, useData, type Debt, type Project } from "../lib/api";
 import { fullDate, money, monthName, percent } from "../lib/format";
 import { Card } from "../ui/charts";
 import { DebtDialog } from "../ui/DebtDialog";
 import { canSimulate, Payoff } from "../ui/Payoff";
 import type { TxDraft } from "../ui/TxForm";
 import { Band, Header, Sea, Views } from "../ui/Sea";
+import { Dialog, Form } from "../ui/ui";
 
 export function Debts({ register }: { register: (d: TxDraft) => void }) {
   const debts = useData<Debt[]>("debts");
   const [picked, setPicked] = useState<number>();
   const [editing, setEditing] = useState<Debt | null>();
+  const [removing, setRemoving] = useState<Debt>();
   if (!debts) return null;
   const d = debts.find((x) => x.id === picked) ?? debts.find(canSimulate) ?? debts[0];
   const all = debts.reduce((sum, x) => sum + Math.max(0, x.balance), 0);
   const today = d && (
     <>
-      <Facts d={d} edit={() => setEditing(d)} register={register} />
+      <Facts d={d} edit={() => setEditing(d)} register={register} remove={() => setRemoving(d)} />
       {debts.length > 1 && (
         <Card title="Todas tus deudas" action={<span className="num">{money(all)}</span>}>
           {debts.map((x) => (
@@ -54,12 +56,30 @@ export function Debts({ register }: { register: (d: TxDraft) => void }) {
         </>
       )}
       {editing !== undefined && <DebtDialog debt={editing} onClose={() => setEditing(undefined)} />}
+      {removing && <RemoveDialog debt={removing} onClose={() => setRemoving(undefined)} />}
     </>
   );
 }
 
+function RemoveDialog({ debt, onClose }: { debt: Debt; onClose: () => void }) {
+  const project = useData<Project[]>("projects")?.find((p) => p.debt_id === debt.id);
+  const remove = async () => {
+    await call("debt_delete", { id: debt.id });
+    onClose();
+  };
+  return (
+    <Dialog title={`Eliminar ${debt.name}`} onClose={onClose}>
+      <Form submit={remove} action="Eliminar" onCancel={onClose}>
+        <p>{debt.balance > 0 ? `Dejas de ver los ${money(debt.balance)} que debes` : "Se quita de tus deudas"}, y se borran su pago del calendario y sus avisos.{debt.item_id !== null && " La cuota sale del presupuesto desde este mes, o desde el próximo si ya la pagaste."}</p>
+        {project && <p>El proyecto {project.name} queda sin crédito.</p>}
+        <p className="hint">Los movimientos ya registrados se conservan. No se puede deshacer.</p>
+      </Form>
+    </Dialog>
+  );
+}
+
 /** Los datos de una deuda, con los botones para corregirlos y registrar un pago. */
-export function Facts({ d, edit, register }: { d: Debt; edit: () => void; register: (d: TxDraft) => void }) {
+export function Facts({ d, edit, register, remove }: { d: Debt; edit: () => void; register: (d: TxDraft) => void; remove?: () => void }) {
   const rows = [
     ["Saldo", money(d.balance)],
     d.installment !== null && ["Cuota", money(d.installment)],
@@ -73,6 +93,9 @@ export function Facts({ d, edit, register }: { d: Debt; edit: () => void; regist
     <Card title="Hoy" action={
       <span>
         <button onClick={edit} aria-label={`Actualizar ${d.name}`}>Actualizar</button>
+        {d.type === "credit_card" && (
+          <button aria-label={`Agregar compra a ${d.name}`} onClick={() => register({ kind: "expense", account_id: d.account_id })}>Agregar compra</button>
+        )}
         {d.balance > 0 && (
           <button aria-label={`Registrar pago de ${d.name}`} onClick={() => register(d.type === "loan"
             ? { kind: "expense", amount: d.installment ?? undefined, category_id: d.category_id }
@@ -83,6 +106,7 @@ export function Facts({ d, edit, register }: { d: Debt; edit: () => void; regist
       <ul className="rows">{rows.map(([k, v]) => <li key={k}><span>{k}</span><span className="num">{v}</span></li>)}</ul>
       {d.type === "loan" && d.balance > 0 && !canSimulate(d) && <p className="note">Pon la cuota y la tasa en «Actualizar» para ver cuándo terminas y simular abonos.</p>}
       {d.balance_date && d.balance > 0 && <small>Saldo confirmado el {fullDate(d.balance_date)}, más los movimientos de los días siguientes.</small>}
+      {remove && <div className="actions"><button className="danger" onClick={remove} aria-label={`Eliminar ${d.name}`}>Eliminar deuda</button></div>}
     </Card>
   );
 }

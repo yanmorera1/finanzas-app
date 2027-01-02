@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { call, useData, type Account, type Category, type Tx, type TxInput, type TxKind } from "../lib/api";
-import { moneyInput, monthName, parseMoney, today } from "../lib/format";
+import { call, useData, type Account, type Category, type Debt, type Tx, type TxInput, type TxKind } from "../lib/api";
+import { fullDate, moneyInput, monthName, parseMoney, today } from "../lib/format";
 import { SplitDialog } from "./Inbox";
 import { AccountSelect, CategorySelect, Dialog, Field, Form, MoneyInput } from "./ui";
 
@@ -9,13 +9,17 @@ export type TxDraft = Partial<Tx>;
 export function TxDialog({ draft, onClose }: { draft: TxDraft; onClose: () => void }) {
   const accounts = useData<Account[]>("accounts");
   const categories = useData<Category[]>("categories");
+  const debts = useData<Debt[]>("debts");
   const start = useData<string>("start_month");
-  if (!accounts || !categories || !start) return null;
-  return <TxFields draft={draft} start={start} accounts={accounts} categories={categories} onClose={onClose} />;
+  if (!accounts || !categories || !debts || !start) return null;
+  // La cuenta de una deuda eliminada sigue en sus movimientos.
+  const gone = ([[draft.account_id, draft.account], [draft.counter_account_id, draft.counter_account]] as const)
+    .flatMap(([id, name]) => (id && name && !accounts.some((a) => a.id === id) ? [{ id, name, type: "other" }] : []));
+  return <TxFields draft={draft} start={start} debts={debts} accounts={[...accounts, ...gone]} categories={categories} onClose={onClose} />;
 }
 
-function TxFields({ draft, start, accounts, categories, onClose }: {
-  draft: TxDraft; start: string; accounts: Account[]; categories: Category[]; onClose: () => void;
+function TxFields({ draft, start, debts, accounts, categories, onClose }: {
+  draft: TxDraft; start: string; debts: Debt[]; accounts: Account[]; categories: Category[]; onClose: () => void;
 }) {
   const [kind, setKind] = useState<TxKind>(draft.kind ?? "expense");
   const [amount, setAmount] = useState(draft.amount ? moneyInput(draft.amount) : "");
@@ -28,6 +32,8 @@ function TxFields({ draft, start, accounts, categories, onClose }: {
   const [note, setNote] = useState(draft.note ?? "");
   const [confirming, setConfirming] = useState(false);
   const [splitting, setSplitting] = useState(false);
+
+  const card = kind === "expense" && !draft.id ? debts.find((d) => d.type === "credit_card" && d.account_id === account) : undefined;
 
   const save = async () => {
     const cents = parseMoney(amount);
@@ -85,6 +91,9 @@ function TxFields({ draft, start, accounts, categories, onClose }: {
         </div>
         {kind !== "transfer" && !draft.id && date && date < start && (
           <p className="hint">El registro mensual empieza en {monthName(start)}. Con esta fecha queda en Movimientos, fuera de ese presupuesto.</p>
+        )}
+        {card?.balance_date && date && date <= card.balance_date && (
+          <p className="hint">Confirmaste el saldo de {card.name} el {fullDate(card.balance_date)}, así que esta compra no lo sube. Si falta, corrígelo en Deudas con «Actualizar».</p>
         )}
         {kind === "transfer" && <p className="hint">Pagar una tarjeta es un traslado hacia ella: la compra ya contó como gasto.</p>}
         {kind === "expense" && (

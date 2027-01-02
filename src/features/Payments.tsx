@@ -4,6 +4,7 @@ import { call, useData, type Agenda, type Bill, type Due, type MailState } from 
 import { day, daysIn, money, monthName, shortMoney, today } from "../lib/format";
 import { BillDialog, DueList, newBill } from "../ui/Bills";
 import { Card, Legend, LineChart, type Series } from "../ui/charts";
+import { useMailCheck } from "../ui/mail";
 import type { TxDraft } from "../ui/TxForm";
 import { Header, Sea } from "../ui/Sea";
 import { MonthPicker } from "../ui/ui";
@@ -119,21 +120,8 @@ function Needed({ dues, month }: { dues: Due[]; month: string }) {
 
 function Mail({ go }: { go: (s: Screen) => void }) {
   const mail = useData<MailState>("mail_state");
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ bad: boolean; text: string }>();
+  const { busy, message, check } = useMailCheck();
   if (!mail) return null;
-  const check = async () => {
-    setBusy(true);
-    setMessage(undefined);
-    try {
-      const marked = await call<string[]>("mail_check");
-      setMessage({ bad: false, text: marked.length ? `Clasifiqué ${marked.join(", ")}.` : "Nada nuevo que se clasifique solo." });
-    } catch (e) {
-      setMessage({ bad: true, text: String(e) });
-    } finally {
-      setBusy(false);
-    }
-  };
   return (
     <Card title="Comprobantes en el correo" action={mail.user
       ? <button onClick={check} disabled={busy}>{busy ? "Revisando…" : "Revisar ahora"}</button>
